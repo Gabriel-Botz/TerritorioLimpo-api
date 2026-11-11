@@ -400,12 +400,23 @@ valor de enum é necessária**).
 | constraint `ck_ocorrencia_foto_size` | `ck_ocorrencia_foto_tamanho` | alto |
 | constraint `ck_history_from_status` | `ck_historico_situacao_anterior` | alto |
 | constraint `ck_history_to_status` | `ck_historico_situacao_nova` | alto |
+| unique `ocorrencia_number_key` | `ocorrencia_numero_key` | alto |
+| unique `ocorrencia_foto_storage_path_key` | `ocorrencia_foto_caminho_armazenamento_key` | alto |
+| PK `ocorrencia_internal_observacao_pkey` | `ocorrencia_observacao_interna_pkey` | alto |
+| FK `ocorrencia_internal_observacao_ocorrencia_id_fkey` | `ocorrencia_observacao_interna_ocorrencia_id_fkey` | alto |
 | view `v_indicadores` (alias `received`, `in_analysis`, `pending_analysis`, `forwarded_or_awaiting`, `forwarded`, `awaiting_service`, `resolved`, `unresolved`, `high_prioridade_pending`, `encaminhamentos_with_protocol`, `ocorrencias_with_encaminhamento`) | mesmos alias em português (`recebidas`, `em_analise`, `pendentes_analise`, `encaminhadas_ou_aguardando`, `encaminhadas`, `aguardando_atendimento`, `resolvidas`, `nao_solucionadas`, `prioridade_alta_pendente`, `encaminhamentos_com_protocolo`, `ocorrencias_com_encaminhamento`); nome da view mantido; lógica idêntica | alto |
 
 Constraints e índices mantidos (já em português ou termo permitido):
 `ck_ocorrencia_volume`, `ck_ocorrencia_status`, `ck_ocorrencia_latitude_range`,
 `ck_ocorrencia_longitude_range`, `ix_ocorrencia_foto_ocorrencia`,
 `ix_historico_ocorrencia`, `ix_encaminhamento_ocorrencia`.
+
+Fora de escopo: os nomes `*_not_null` que o próprio PostgreSQL gera para as
+colunas `NOT NULL` (aparecem no `pg_constraint` a partir do PG 17). São nomes
+gerados pelo banco a partir do nome da coluna, não definidos pelo projeto — e
+não são renomeáveis via `ALTER CONSTRAINT`. Na prática, alguns ainda citam a
+coluna antiga (ex.: `ocorrencia_foto_storage_path_not_null`) até que a coluna
+seja recriada; nenhum código os referencia.
 
 ## 11. Configuração — prefixos, chaves `app.*` e campos `*Properties`
 
