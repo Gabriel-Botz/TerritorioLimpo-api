@@ -426,8 +426,8 @@ Constraints e índices mantidos (já em português ou termo permitido):
 | `app.storage.service-key` | `app.armazenamento.chave-servico` | yml + `serviceKey`→`chaveServico` | alto |
 | `app.storage.bucket` | manter (`bucket` é exceção) | yml + `StorageProperties.bucket` | — |
 | `app.storage.signed-url-ttl` | `app.armazenamento.ttl-url-assinada` | yml + `signedUrlTtl`→`ttlUrlAssinada` | alto |
-| `app.storage.connect-timeout` | `app.armazenamento.tempo-conexao` | yml + `connectTimeout`→`tempoConexao` | alto |
-| `app.storage.read-timeout` | `app.armazenamento.tempo-leitura` | yml + `readTimeout`→`tempoLeitura` | alto |
+| `app.storage.connect-timeout` | `app.armazenamento.timeout-conexao` | yml + `connectTimeout`→`timeoutConexao` | alto |
+| `app.storage.read-timeout` | `app.armazenamento.timeout-leitura` | yml + `readTimeout`→`timeoutLeitura` | alto |
 | `app.rate-limit.enabled` | `app.limite-envio.habilitado` | yml + `enabled`→`habilitado` | alto |
 | `app.rate-limit.per-ip-limit` | `app.limite-envio.limite-por-ip` | yml + `perIpLimit`→`limitePorIp` | alto |
 | `app.rate-limit.per-ip-window` | `app.limite-envio.janela-por-ip` | yml + `perIpWindow`→`janelaPorIp` | alto |
@@ -435,9 +435,10 @@ Constraints e índices mantidos (já em português ou termo permitido):
 | `app.rate-limit.global-window` | `app.limite-envio.janela-global` | yml + `globalWindow`→`janelaGlobal` | alto |
 | `app.rate-limit.ip-header` | `app.limite-envio.cabecalho-ip` | yml + `ipHeader`→`cabecalhoIp` | alto |
 | `app.rate-limit.entry-ttl` | `app.limite-envio.ttl-entrada` | yml + `entryTtl`→`ttlEntrada` | alto |
-| `app.turnstile.enabled` / `.secret` | manter (`secret`→`segredo` se aprovado; ver seção 14) | yml + `TurnstileProperties` | médio |
+| `app.turnstile.enabled` | `app.turnstile.habilitado` | yml + `TurnstileProperties.enabled`→`habilitado` | alto |
+| `app.turnstile.secret` | `app.turnstile.segredo` | yml + `TurnstileProperties.secret`→`segredo` | alto |
 | `app.turnstile.verify-url` | `app.turnstile.url-verificacao` | yml + `verifyUrl`→`urlVerificacao` | alto |
-| `app.turnstile.connect-timeout` / `.read-timeout` | `app.turnstile.tempo-conexao` / `.tempo-leitura` | yml + `connectTimeout`/`readTimeout` | alto |
+| `app.turnstile.connect-timeout` / `.read-timeout` | `app.turnstile.timeout-conexao` / `.timeout-leitura` | yml + `connectTimeout`/`readTimeout` | alto |
 | nomes de variáveis de ambiente (`DB_URL`, `SUPABASE_*`, `TURNSTILE_*`, `RATE_LIMIT_*`, `CORS_ALLOWED_ORIGINS`, `ADMIN_ROLE_*`, `PORT`) | **manter** | `application*.yml`, `.env.example`, README | — |
 
 ## 12. Documentação e arquivos
@@ -469,29 +470,32 @@ chaves da resposta do Supabase (`signedURL`, `expiresIn`), cabeçalho `x-upsert`
 parâmetros do form do Turnstile (`secret`, `response`), campos do Problem Details
 RFC 9457 (`type`, `title`, `status`, `detail`, `instance`).
 
-## 14. Pendências de decisão (precisam de aprovação na Fase 1)
+## 14. Decisões registradas (aprovadas na Fase 1)
 
-1. **Problem Details RFC 9457**: manter `type`/`title`/`status`/`detail`/`instance`
-   (padrão RFC) e traduzir só as extensões próprias (`errors`→`erros`,
-   `retryAfterSeconds`, `correlationId`). Alternativa: traduzir tudo e quebrar
-   consumidores genéricos de Problem Details. **Proposta: manter a RFC.**
-2. **`status` e `OcorrenciaStatus`**: mantidos (termo permitido). Alternativa:
-   `situacao` em JSON/coluna/classe para casar com os rótulos em português.
-   **Proposta: manter `status`.**
-3. **Classe `StatusChangeRequest`**: com `status` mantido, propor
-   `MudancaStatusRequest` (ou `MudancaSituacaoRequest` se o item 2 mudar).
-4. **Palavra `claim`**: manter em `claim-papel-admin`/`claimPapelAdmin` (termo JWT
-   consolidado) ou usar `papel-*`. **Proposta: manter `claim`.**
-5. **`timeout`/`ttl`**: traduzir para `tempo-*`/`ttl-*` (proposto acima) ou manter como
-   termos técnicos consolidados. **Proposta: traduzir `timeout`, manter `ttl`
-   (sigla).**
-6. **Pacote `abuse`** → `abuso` (não está na lista de exceções).
-7. **`secret`** em `TurnstileProperties` → `segredo` (palavra inglesa comum; não está
-   na lista). **Proposta: traduzir.**
-8. **Valor do bucket padrão** (`occurrence-photos` / `ocorrencia-photos` /
-   `ocorrencia-fotos`): unificar. **Proposta: `ocorrencia-fotos`.**
+Critério geral adotado: **tudo em português**, exceto a lista fechada A.2 e palavras em
+inglês que já são de uso corrente no português (ex.: `status`, `timeout`, `ttl`, `token`,
+`login`, `upload`).
+
+1. **Problem Details RFC 9457**: campos do padrão RFC mantidos
+   (`type`, `title`, `status`, `detail`, `instance`). Só as extensões próprias do projeto
+   são traduzidas: `errors`→`erros`, `retryAfterSeconds`→`segundosAguardarReenvio`,
+   `correlationId`→`idCorrelacao`.
+2. **`status` e `OcorrenciaStatus`**: mantidos (termo consolidado). A coluna `status` no
+   banco também permanece.
+3. **Classe `StatusChangeRequest`** → `MudancaStatusRequest` (depende do item 2).
+4. **`claim`**: mantido em `claim-papel-admin` / `claimPapelAdmin` (termo JWT).
+5. **`timeout` e `ttl`**: mantidos por serem de uso corrente — chaves
+   `connect-timeout`→`timeout-conexao`, `read-timeout`→`timeout-leitura`,
+   `signed-url-ttl`→`ttl-url-assinada`, `entry-ttl`→`ttl-entrada`.
+6. **Pacote `abuse`** → `abuso`.
+7. **`secret`** (`TurnstileProperties`) → `segredo` (não é uso corrente em português);
+   os parâmetros do formulário do Turnstile (`secret`, `response`) permanecem, pois são
+   contrato do fornecedor.
+8. **Valor do bucket padrão** unificado em `ocorrencia-fotos`
+   (antes: `occurrence-photos` no README/.env.example, `ocorrencia-photos` no
+   `application.yml`, `ocorrencia-fotos` no `StorageProperties`).
 9. **Nomes de arquivo das migrations V1/V2**: imutáveis (checksum do Flyway), ficam em
    inglês. A V3 já nasce com nome em português
    (`V3__padronizar_nomes_em_portugues.sql`).
-10. **Testes de contrato (Fase 7)**: lista de termos proibidos do
+10. **Testes de contrato (Fase 7)**: a lista de termos proibidos do
     `NomenclaturaContratoTest` será derivada desta tabela.
