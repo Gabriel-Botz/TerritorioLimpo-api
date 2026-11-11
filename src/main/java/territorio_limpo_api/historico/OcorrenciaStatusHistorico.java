@@ -30,20 +30,20 @@ public class OcorrenciaStatusHistorico {
 	private Ocorrencia ocorrencia;
 
 	@Enumerated(EnumType.STRING)
-	@Column(name = "from_status", length = 30)
+	@Column(name = "situacao_anterior", length = 30)
 	private OcorrenciaStatus situacaoAnterior;
 
 	@Enumerated(EnumType.STRING)
-	@Column(name = "to_status", nullable = false, length = 30)
+	@Column(name = "situacao_nova", nullable = false, length = 30)
 	private OcorrenciaStatus situacaoNova;
 
-	@Column(name = "changed_by", length = 255)
+	@Column(name = "alterado_por", length = 255)
 	private String alteradoPor;
 
 	@Column(name = "observacao", length = 2000)
 	private String observacao;
 
-	@Column(name = "changed_at", nullable = false, updatable = false)
+	@Column(name = "alterado_em", nullable = false, updatable = false)
 	private Instant alteradoEm;
 
 	protected OcorrenciaStatusHistorico() {

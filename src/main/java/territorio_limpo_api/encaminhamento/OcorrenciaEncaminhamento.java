@@ -26,25 +26,25 @@ public class OcorrenciaEncaminhamento {
 	@JoinColumn(name = "ocorrencia_id", nullable = false)
 	private Ocorrencia ocorrencia;
 
-	@Column(name = "destination", nullable = false, length = 200)
+	@Column(name = "destino", nullable = false, length = 200)
 	private String destino;
 
-	@Column(name = "channel", nullable = false, length = 100)
+	@Column(name = "canal", nullable = false, length = 100)
 	private String canal;
 
-	@Column(name = "referred_at", nullable = false)
+	@Column(name = "encaminhado_em", nullable = false)
 	private Instant encaminhadoEm;
 
-	@Column(name = "protocol_number", length = 100)
+	@Column(name = "numero_protocolo", length = 100)
 	private String numeroProtocolo;
 
-	@Column(name = "request_text", nullable = false, length = 8000)
+	@Column(name = "texto_solicitacao", nullable = false, length = 8000)
 	private String textoSolicitacao;
 
-	@Column(name = "referred_by", nullable = false, length = 255)
+	@Column(name = "encaminhado_por", nullable = false, length = 255)
 	private String encaminhadoPor;
 
-	@Column(name = "created_at", nullable = false, updatable = false)
+	@Column(name = "criado_em", nullable = false, updatable = false)
 	private Instant criadoEm;
 
 	protected OcorrenciaEncaminhamento() {

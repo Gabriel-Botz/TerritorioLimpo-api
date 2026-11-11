@@ -7,9 +7,9 @@ import org.springframework.stereotype.Repository;
 public class IndicadorRepository {
 
 	private static final String SQL = """
-			SELECT total_ocorrencias, received, in_analysis, pending_analysis, forwarded_or_awaiting,
-			       forwarded, awaiting_service, resolved, unresolved, high_prioridade_pending,
-			       total_encaminhamentos, encaminhamentos_with_protocol, ocorrencias_with_encaminhamento
+			SELECT total_ocorrencias, recebidas, em_analise, pendentes_analise, encaminhadas_ou_aguardando,
+			       encaminhadas, aguardando_atendimento, resolvidas, nao_solucionadas, prioridade_alta_pendente,
+			       total_encaminhamentos, encaminhamentos_com_protocolo, ocorrencias_com_encaminhamento
 			FROM v_indicadores
 			""";
 
@@ -22,17 +22,17 @@ public class IndicadorRepository {
 	public IndicadoresResponse load() {
 		return jdbcTemplate.queryForObject(SQL, (resultSet, rowNumber) -> new IndicadoresResponse(
 				resultSet.getLong("total_ocorrencias"),
-				resultSet.getLong("received"),
-				resultSet.getLong("in_analysis"),
-				resultSet.getLong("pending_analysis"),
-				resultSet.getLong("forwarded_or_awaiting"),
-				resultSet.getLong("forwarded"),
-				resultSet.getLong("awaiting_service"),
-				resultSet.getLong("resolved"),
-				resultSet.getLong("unresolved"),
-				resultSet.getLong("high_prioridade_pending"),
+				resultSet.getLong("recebidas"),
+				resultSet.getLong("em_analise"),
+				resultSet.getLong("pendentes_analise"),
+				resultSet.getLong("encaminhadas_ou_aguardando"),
+				resultSet.getLong("encaminhadas"),
+				resultSet.getLong("aguardando_atendimento"),
+				resultSet.getLong("resolvidas"),
+				resultSet.getLong("nao_solucionadas"),
+				resultSet.getLong("prioridade_alta_pendente"),
 				resultSet.getLong("total_encaminhamentos"),
-				resultSet.getLong("encaminhamentos_with_protocol"),
-				resultSet.getLong("ocorrencias_with_encaminhamento")));
+				resultSet.getLong("encaminhamentos_com_protocolo"),
+				resultSet.getLong("ocorrencias_com_encaminhamento")));
 	}
 }

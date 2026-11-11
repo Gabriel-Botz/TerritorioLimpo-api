@@ -14,7 +14,7 @@ import jakarta.persistence.Table;
 import territorio_limpo_api.ocorrencia.Ocorrencia;
 
 @Entity
-@Table(name = "ocorrencia_internal_observacao")
+@Table(name = "ocorrencia_observacao_interna")
 public class OcorrenciaInternalObservacao {
 
 	@Id
@@ -26,13 +26,13 @@ public class OcorrenciaInternalObservacao {
 	@JoinColumn(name = "ocorrencia_id", nullable = false)
 	private Ocorrencia ocorrencia;
 
-	@Column(name = "author_id", nullable = false, length = 255)
+	@Column(name = "autor_id", nullable = false, length = 255)
 	private String autorId;
 
-	@Column(name = "body", nullable = false, length = 2000)
+	@Column(name = "corpo", nullable = false, length = 2000)
 	private String corpo;
 
-	@Column(name = "created_at", nullable = false, updatable = false)
+	@Column(name = "criado_em", nullable = false, updatable = false)
 	private Instant criadoEm;
 
 	protected OcorrenciaInternalObservacao() {

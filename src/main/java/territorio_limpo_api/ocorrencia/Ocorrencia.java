@@ -26,32 +26,32 @@ public class Ocorrencia {
 	@Column(name = "id", nullable = false, updatable = false)
 	private UUID id;
 
-	@Column(name = "number", insertable = false, updatable = false)
+	@Column(name = "numero", insertable = false, updatable = false)
 	private Long numero;
 
-	@Column(name = "created_at", nullable = false, updatable = false)
+	@Column(name = "criado_em", nullable = false, updatable = false)
 	private Instant criadoEm;
 
-	@Column(name = "updated_at", nullable = false)
+	@Column(name = "atualizado_em", nullable = false)
 	private Instant atualizadoEm;
 
 	@Enumerated(EnumType.STRING)
-	@Column(name = "type", nullable = false, length = 30)
+	@Column(name = "tipo", nullable = false, length = 30)
 	private OcorrenciaType tipo;
 
 	@Enumerated(EnumType.STRING)
-	@Column(name = "estimated_volume", nullable = false, length = 20)
+	@Column(name = "volume_estimado", nullable = false, length = 20)
 	private VolumeEstimado volumeEstimado;
 
 	@Enumerated(EnumType.STRING)
-	@Column(name = "collection_acesso", nullable = false, length = 30)
+	@Column(name = "acesso_coleta", nullable = false, length = 30)
 	private AcessoColeta acessoColeta;
 
 	@Enumerated(EnumType.STRING)
-	@Column(name = "drenagem_risk", nullable = false, length = 10)
+	@Column(name = "risco_drenagem", nullable = false, length = 10)
 	private RiscoDrenagem riscoDrenagem;
 
-	@Column(name = "observacaos", length = 1000)
+	@Column(name = "observacoes", length = 1000)
 	private String observacoes;
 
 	@Column(name = "latitude", precision = 9, scale = 6)
@@ -60,17 +60,17 @@ public class Ocorrencia {
 	@Column(name = "longitude", precision = 9, scale = 6)
 	private BigDecimal longitude;
 
-	@Column(name = "precisao_meters", precision = 8, scale = 2)
+	@Column(name = "precisao_metros", precision = 8, scale = 2)
 	private BigDecimal precisaoMetros;
 
-	@Column(name = "address_text", length = 300)
+	@Column(name = "endereco", length = 300)
 	private String textoEndereco;
 
-	@Column(name = "referencia_point", length = 300)
+	@Column(name = "ponto_referencia", length = 300)
 	private String pontoReferencia;
 
 	@Enumerated(EnumType.STRING)
-	@Column(name = "localizacao_source", nullable = false, length = 30)
+	@Column(name = "origem_localizacao", nullable = false, length = 30)
 	private OrigemLocalizacao origemLocalizacao;
 
 	@Enumerated(EnumType.STRING)
@@ -82,28 +82,28 @@ public class Ocorrencia {
 	private NivelPrioridade prioridade;
 
 	@JdbcTypeCode(SqlTypes.ARRAY)
-	@Column(name = "prioridade_reasons", nullable = false, columnDefinition = "text[]")
+	@Column(name = "motivos_prioridade", nullable = false, columnDefinition = "text[]")
 	private List<String> motivosPrioridade = new ArrayList<>();
 
-	@Column(name = "prioridade_set_manually", nullable = false)
+	@Column(name = "prioridade_manual", nullable = false)
 	private boolean prioridadeDefinidaManualmente;
 
-	@Column(name = "manual_prioridade_reason", length = 500)
+	@Column(name = "motivo_prioridade_manual", length = 500)
 	private String motivoPrioridadeManual;
 
-	@Column(name = "in_vulneravel_area")
+	@Column(name = "em_area_vulneravel")
 	private Boolean emAreaVulneravel;
 
-	@Column(name = "client_request_id")
+	@Column(name = "id_requisicao_cliente")
 	private UUID idRequisicaoCliente;
 
-	@Column(name = "resolved_at")
+	@Column(name = "resolvida_em")
 	private Instant resolvidaEm;
 
-	@Column(name = "resolved_confirmed_by", length = 255)
+	@Column(name = "resolvida_confirmada_por", length = 255)
 	private String confirmadaPor;
 
-	@Column(name = "resolution_observacao", length = 2000)
+	@Column(name = "observacao_resolucao", length = 2000)
 	private String observacaoResolucao;
 
 	protected Ocorrencia() {

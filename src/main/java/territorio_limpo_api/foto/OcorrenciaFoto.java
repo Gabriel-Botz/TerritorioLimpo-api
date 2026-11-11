@@ -24,16 +24,16 @@ public class OcorrenciaFoto {
 	@JoinColumn(name = "ocorrencia_id", nullable = false)
 	private Ocorrencia ocorrencia;
 
-	@Column(name = "storage_path", nullable = false, unique = true, length = 500)
+	@Column(name = "caminho_armazenamento", nullable = false, unique = true, length = 500)
 	private String caminhoStorage;
 
-	@Column(name = "content_type", nullable = false, length = 100)
+	@Column(name = "tipo_conteudo", nullable = false, length = 100)
 	private String tipoConteudo;
 
-	@Column(name = "size_bytes", nullable = false)
+	@Column(name = "tamanho_bytes", nullable = false)
 	private long tamanhoBytes;
 
-	@Column(name = "created_at", nullable = false, updatable = false)
+	@Column(name = "criado_em", nullable = false, updatable = false)
 	private Instant criadoEm;
 
 	protected OcorrenciaFoto() {
