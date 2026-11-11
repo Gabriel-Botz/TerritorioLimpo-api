@@ -26,9 +26,9 @@ public final class OcorrenciaSqlFixture {
 	public int insert(OcorrenciaRow row) {
 		String sql = """
 				INSERT INTO ocorrencia (
-					id, created_at, updated_at, type, estimated_volume, collection_acesso, drenagem_risk,
-					latitude, longitude, address_text, referencia_point, localizacao_source, status, prioridade,
-					resolved_at, resolved_confirmed_by, resolution_observacao
+					id, criado_em, atualizado_em, tipo, volume_estimado, acesso_coleta, risco_drenagem,
+					latitude, longitude, endereco, ponto_referencia, origem_localizacao, status, prioridade,
+					resolvida_em, resolvida_confirmada_por, observacao_resolucao
 				) VALUES (
 					'%s', now(), now(), 'LIXO_COMUM', 'PEQUENO', 'NORMAL', 'NAO',
 					%s, %s, %s, %s, '%s', '%s', 'BAIXA',

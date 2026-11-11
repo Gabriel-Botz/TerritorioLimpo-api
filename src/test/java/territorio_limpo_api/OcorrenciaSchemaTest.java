@@ -100,7 +100,7 @@ class OcorrenciaSchemaTest {
 		fixture().insert(row);
 
 		assertThat(jdbcTemplate.queryForObject(
-				"select resolved_confirmed_by from ocorrencia where status = 'RESOLVIDA'", String.class))
+				"select resolvida_confirmada_por from ocorrencia where status = 'RESOLVIDA'", String.class))
 				.isEqualTo("admin-sub");
 	}
 
@@ -110,15 +110,15 @@ class OcorrenciaSchemaTest {
 		UUID requestId = UUID.randomUUID();
 
 		jdbcTemplate.update("""
-				INSERT INTO ocorrencia (id, created_at, updated_at, type, estimated_volume, collection_acesso,
-					drenagem_risk, address_text, localizacao_source, status, prioridade, client_request_id)
+				INSERT INTO ocorrencia (id, criado_em, atualizado_em, tipo, volume_estimado, acesso_coleta,
+					risco_drenagem, endereco, origem_localizacao, status, prioridade, id_requisicao_cliente)
 				VALUES (?, now(), now(), 'LIXO_COMUM', 'PEQUENO', 'NORMAL', 'NAO', 'Rua A', 'MANUAL',
 					'RECEBIDA', 'BAIXA', ?)
 				""", UUID.randomUUID(), requestId);
 
 		assertThatThrownBy(() -> jdbcTemplate.update("""
-				INSERT INTO ocorrencia (id, created_at, updated_at, type, estimated_volume, collection_acesso,
-					drenagem_risk, address_text, localizacao_source, status, prioridade, client_request_id)
+				INSERT INTO ocorrencia (id, criado_em, atualizado_em, tipo, volume_estimado, acesso_coleta,
+					risco_drenagem, endereco, origem_localizacao, status, prioridade, id_requisicao_cliente)
 				VALUES (?, now(), now(), 'LIXO_COMUM', 'PEQUENO', 'NORMAL', 'NAO', 'Rua B', 'MANUAL',
 					'RECEBIDA', 'BAIXA', ?)
 				""", UUID.randomUUID(), requestId))
@@ -132,11 +132,11 @@ class OcorrenciaSchemaTest {
 		UUID ocorrenciaId = jdbcTemplate.queryForObject("select id from ocorrencia", UUID.class);
 
 		jdbcTemplate.update("""
-				INSERT INTO ocorrencia_status_historico (ocorrencia_id, from_status, to_status, changed_by, observacao, changed_at)
+				INSERT INTO ocorrencia_status_historico (ocorrencia_id, situacao_anterior, situacao_nova, alterado_por, observacao, alterado_em)
 				VALUES (?, NULL, 'RECEBIDA', NULL, NULL, now())
 				""", ocorrenciaId);
 
 		assertThat(jdbcTemplate.queryForObject(
-				"select from_status from ocorrencia_status_historico", String.class)).isNull();
+				"select situacao_anterior from ocorrencia_status_historico", String.class)).isNull();
 	}
 }
