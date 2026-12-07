@@ -9,7 +9,7 @@ public class StorageProperties {
 
 	private String supabaseUrl = "";
 	private String serviceKey = "";
-	private String bucket = "ocorrencia-fotos";
+	private String bucket = "ocorrencia-photos";
 	private Duration signedUrlTtl = Duration.ofMinutes(10);
 	private Duration connectTimeout = Duration.ofSeconds(2);
 	private Duration readTimeout = Duration.ofSeconds(10);

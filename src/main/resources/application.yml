@@ -1,6 +1,11 @@
 spring:
   application:
     name: territorio-limpo-api
+  # O Spring não lê .env sozinho: em desenvolvimento o arquivo local
+  # (formato CHAVE=valor) é carregado como fonte de propriedades.
+  # `optional:` mantém a aplicação funcionando quando o arquivo não existe.
+  config:
+    import: optional:file:.env[.properties]
   datasource:
     url: ${DB_URL:jdbc:postgresql://localhost:5432/territorio_limpo}
     username: ${DB_USER:postgres}

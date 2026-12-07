@@ -33,7 +33,7 @@ A API **não** afirma que um órgão recebeu a solicitação, que uma coleta foi
 
    O `docker-compose.yml` cria o banco `territorio_limpo` em `localhost:5432` com usuário/senha `postgres`/`postgres`.
 
-2. Copie `.env.example` para `.env` e ajuste os valores. O arquivo `.env` não é versionado.
+2. Copie `.env.example` para `.env` e ajuste os valores. O arquivo `.env` não é versionado. Em desenvolvimento a aplicação lê esse arquivo automaticamente (`spring.config.import`), no formato `CHAVE=valor`.
 
 3. Inicie a aplicação no perfil `dev`:
 
@@ -70,7 +70,7 @@ Todas as configurações vêm de variáveis de ambiente. Nenhum segredo deve ser
 | `DB_PASSWORD` | sim | Senha do banco. |
 | `SUPABASE_URL` | prod | URL do projeto Supabase (usada pelo Storage). |
 | `SUPABASE_SERVICE_KEY` | prod | Chave **service role** do Supabase. Mantenha apenas no servidor. |
-| `SUPABASE_BUCKET` | não | Nome do bucket privado de fotos. Padrão: `occurrence-photos`. |
+| `SUPABASE_BUCKET` | não | Nome do bucket privado de fotos. Padrão: `ocorrencia-photos`. |
 | `SUPABASE_JWKS_URI` | prod* | Endpoint JWKS do Supabase (chaves assimétricas). Forma recomendada. |
 | `SUPABASE_JWT_SECRET` | prod* | Segredo HS256 legado do Supabase. Alternativa ao JWKS. |
 | `SUPABASE_JWT_ISSUER` | prod | Emissor esperado do token, por exemplo `https://SEU_PROJETO.supabase.co/auth/v1`. |
@@ -96,7 +96,7 @@ O IP usado no rate limit nunca é gravado nem registrado em log. Ele é lido ape
 1. **Banco de dados**: crie um projeto no Supabase. Use a URL de conexão JDBC do projeto em `DB_URL` (prefira a conexão pooled, porta `6543`, quando disponível). As migrations do Flyway criam as tabelas, os índices, a view `v_indicators` e habilitam RLS sem policies — o acesso é feito exclusivamente pela API.
 
 2. **Bucket privado de fotos**:
-   - Crie um bucket chamado `occurrence-photos`.
+   - Crie um bucket chamado `ocorrencia-photos`.
    - **Desmarque** a opção de bucket público.
    - Não crie policies públicas. A API usa a chave service role e devolve URLs assinadas com validade de cerca de 10 minutos.
 
@@ -110,9 +110,13 @@ O IP usado no rate limit nunca é gravado nem registrado em log. Ele é lido ape
 
    - A API lê `app_metadata.app_role`. Usuários sem esse valor recebem `403`.
 
-4. **JWT**:
-   - Se o projeto usa chaves assimétricas, copie a URL do JWKS para `SUPABASE_JWKS_URI` e o emissor para `SUPABASE_JWT_ISSUER`.
-   - Se o projeto ainda usa o segredo HS256, copie o segredo para `SUPABASE_JWT_SECRET` e configure o emissor.
+4. **JWT**: a API usa **JWKS se `SUPABASE_JWKS_URI` existir; caso contrário, o segredo HS256 (`SUPABASE_JWT_SECRET`)**. Como decidir:
+   - Abra `https://SEU_PROJECT_ID.supabase.co/auth/v1/.well-known/jwks.json` no navegador.
+   - Se `keys` tiver conteúdo (chaves assimétricas): use **JWKS**, com `SUPABASE_JWKS_URI` apontando para essa URL e `SUPABASE_JWT_ISSUER=https://SEU_PROJECT_ID.supabase.co/auth/v1`.
+   - Se `keys` vier vazio (`{"keys":[]}`): use o **segredo HS256**, copiando-o de **Project Settings → API → JWT Secret** para `SUPABASE_JWT_SECRET`, e configure o mesmo emissor acima.
+   - Configure no máximo um dos dois. Em produção, JWKS é a forma recomendada.
+
+   No início do log a API informa qual decoder ficou ativo (`JWKS`, `HS256` ou `nenhum`) — sem mostrar URL, chave ou senha.
 
 ## Endpoints principais
 
