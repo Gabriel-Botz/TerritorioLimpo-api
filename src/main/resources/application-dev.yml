@@ -10,6 +10,13 @@ springdoc:
   swagger-ui:
     enabled: true
 
+# Diagnóstico de autenticação em desenvolvimento: mostra por que um token foi
+# rejeitado (algoritmo, emissor, expiração, assinatura). Nunca imprime o token
+# nem a chave. Use apenas em dev — em produção o nível INFO já basta.
+logging:
+  level:
+    org.springframework.security.oauth2: DEBUG
+
 management:
   endpoints:
     web:
