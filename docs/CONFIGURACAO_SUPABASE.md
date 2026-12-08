@@ -2,7 +2,8 @@
 
 Como ligar o **Território Limpo** a um projeto do Supabase: banco, Storage, JWT e
 variáveis de ambiente. Este documento é o roteiro operacional; o contrato HTTP
-está em [`API-FRONT.md`](API-FRONT.md).
+está em [`API-FRONT.md`](API-FRONT.md). A arquitetura de segurança do banco
+(papéis, RLS e conexões) está em [`SUPABASE_ARQUITETURA.md`](SUPABASE_ARQUITETURA.md).
 
 > **Regra de ouro:** nenhum segredo é versionado. Os valores reais vivem só em
 > `.env` (API) e `.env.local` (front), ambos ignorados pelo Git. Nunca cole
@@ -76,6 +77,23 @@ npm run dev
 Se faltar `VITE_SUPABASE_URL` ou `VITE_SUPABASE_ANON_KEY`, o console de
 desenvolvimento mostra o que falta e a tela de login exibe
 *"Login não configurado neste ambiente"* — o restante do site segue funcionando.
+
+### 2.4 Armadilhas comuns do `DB_URL`
+
+| Sintoma | Causa | Correção |
+| --- | --- | --- |
+| `Failed to determine a suitable driver class` | URL no formato `postgresql://` ou `jdbc://` | Usar `jdbc:postgresql://HOST:5432/postgres?sslmode=require` |
+| `password authentication failed for user "postgres"` | Usuário sem sufixo ou senha errada | Usuário `postgres.SEU_PROJECT_ID` (session pooler) e a senha do banco |
+| `prepared statement "S_1" already exists` | Transaction pooler (`aws-0-…pooler.supabase.com:6543`) + prepared statements do JDBC | Acrescentar `&prepareThreshold=0` na `DB_URL` |
+| `Storage … 401` na API do Storage | `SUPABASE_URL` com path colado (ex.: `/rest/v1/`) | A `SUPABASE_URL` é só a raiz: `https://SEU_PROJECT_ID.supabase.co` |
+| Host `db.SEU_PROJECT_ID.supabase.co` não conecta | Só resolve em IPv6 | Usar o host IPv4 `aws-0-REGION.pooler.supabase.com:6543` |
+
+`DB_URL` de exemplo com tudo certo:
+
+```properties
+DB_URL=jdbc:postgresql://aws-0-REGION.pooler.supabase.com:6543/postgres?sslmode=require&prepareThreshold=0
+DB_USER=postgres.SEU_PROJECT_ID
+```
 
 ## 3. JWKS ou segredo HS256?
 
