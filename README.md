@@ -68,6 +68,9 @@ Todas as configurações vêm de variáveis de ambiente. Nenhum segredo deve ser
 | `DB_URL` | sim | URL JDBC do PostgreSQL, por exemplo `jdbc:postgresql://localhost:5432/territorio_limpo`. |
 | `DB_USER` | sim | Usuário do banco. |
 | `DB_PASSWORD` | sim | Senha do banco. |
+| `DB_MIGRATION_URL` | não | URL JDBC da conexão **separada** das migrations (Flyway). Quando definida, `DB_MIGRATION_USER`/`DB_MIGRATION_PASSWORD` são usados nela; sem ela, o Flyway usa `DB_URL`/`DB_USER`/`DB_PASSWORD`. Obrigatória quando a API usar o papel `territorio_api`. |
+| `DB_MIGRATION_USER` | com `DB_MIGRATION_URL` | Usuário da conexão de migração (dono do schema). |
+| `DB_MIGRATION_PASSWORD` | com `DB_MIGRATION_URL` | Senha da conexão de migração. |
 | `SUPABASE_URL` | prod | URL do projeto Supabase (usada pelo Storage). |
 | `SUPABASE_SERVICE_KEY` | prod | Chave **service role** do Supabase. Mantenha apenas no servidor. |
 | `SUPABASE_BUCKET` | não | Nome do bucket privado de fotos. Padrão: `ocorrencia-photos`. |
@@ -93,7 +96,7 @@ O IP usado no rate limit nunca é gravado nem registrado em log. Ele é lido ape
 
 ## Configuração do Supabase
 
-1. **Banco de dados**: crie um projeto no Supabase. Use a URL de conexão JDBC do projeto em `DB_URL` (prefira a conexão pooled, porta `6543`, quando disponível). As migrations do Flyway criam as tabelas, os índices, a view `v_indicators` e habilitam RLS sem policies — o acesso é feito exclusivamente pela API.
+1. **Banco de dados**: crie um projeto no Supabase. Use a URL de conexão JDBC do projeto em `DB_URL` (prefira a conexão pooled, porta `6543`, quando disponível). As migrations do Flyway criam as tabelas, os índices, a view `v_indicadores` e aplicam a segurança do Supabase (RLS + policies do papel `territorio_api` em `V4`/`V5`). O roteiro completo — incluindo o que só se faz no painel e a ordem de produção — está em [`docs/SUPABASE_ARQUITETURA.md`](docs/SUPABASE_ARQUITETURA.md), complementando [`docs/CONFIGURACAO_SUPABASE.md`](docs/CONFIGURACAO_SUPABASE.md).
 
 2. **Bucket privado de fotos**:
    - Crie um bucket chamado `ocorrencia-photos`.
@@ -115,6 +118,20 @@ O IP usado no rate limit nunca é gravado nem registrado em log. Ele é lido ape
    - Se `keys` tiver conteúdo (chaves assimétricas): use **JWKS**, com `SUPABASE_JWKS_URI` apontando para essa URL e `SUPABASE_JWT_ISSUER=https://SEU_PROJECT_ID.supabase.co/auth/v1`.
    - Se `keys` vier vazio (`{"keys":[]}`): use o **segredo HS256**, copiando-o de **Project Settings → API → JWT Secret** para `SUPABASE_JWT_SECRET`, e configure o mesmo emissor acima.
    - Configure no máximo um dos dois. Em produção, JWKS é a forma recomendada.
+
+   **Algoritmo de assinatura**: os projetos novos do Supabase assinam com **ES256**
+   (curva EC P-256), não com RS256. Confira olhando o campo `alg` de cada chave no
+   `jwks.json` — o valor esperado hoje é `"alg":"ES256"`:
+
+   ```json
+   { "keys": [ { "kty": "EC", "crv": "P-256", "alg": "ES256", "kid": "..." } ] }
+   ```
+
+   No modo JWKS a API aceita **ES256 e RS256** (cobrindo tanto projetos novos quanto
+   antigos); no modo segredo, apenas **HS256**. Tokens com outro algoritmo, emissor
+   diferente do `SUPABASE_JWT_ISSUER`, expirados ou assinados por chave desconhecida
+   recebem `401`. Em desenvolvimento, `logging.level.org.springframework.security.oauth2=DEBUG`
+   (já ligado no perfil `dev`) mostra o motivo da rejeição — sem imprimir token nem chave.
 
    No início do log a API informa qual decoder ficou ativo (`JWKS`, `HS256` ou `nenhum`) — sem mostrar URL, chave ou senha.
 
