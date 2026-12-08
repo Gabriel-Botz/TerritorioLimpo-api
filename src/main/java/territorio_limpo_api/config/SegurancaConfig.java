@@ -18,6 +18,7 @@ import org.springframework.security.config.annotation.web.configurers.AbstractHt
 import org.springframework.security.config.http.SessionCreationPolicy;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.oauth2.jose.jws.MacAlgorithm;
+import org.springframework.security.oauth2.jose.jws.SignatureAlgorithm;
 import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.security.oauth2.jwt.JwtDecoder;
 import org.springframework.security.oauth2.jwt.JwtException;
@@ -93,7 +94,15 @@ public class SegurancaConfig {
 	@Bean
 	public JwtDecoder jwtDecoder(AuthProperties properties) {
 		if (properties.hasJwks()) {
-			NimbusJwtDecoder decoder = NimbusJwtDecoder.withJwkSetUri(properties.getJwksUri()).build();
+			// O builder do JWKS só aceita RS256 por padrão; o Supabase assina com ES256
+			// (chaves EC P-256 publicadas no jwks.json). Aceitamos os dois algoritmos
+			// assimétricos — o HS256 continua sendo tratado pelo caminho do segredo abaixo.
+			NimbusJwtDecoder decoder = NimbusJwtDecoder.withJwkSetUri(properties.getJwksUri())
+					.jwsAlgorithms(algoritmos -> {
+						algoritmos.add(SignatureAlgorithm.ES256);
+						algoritmos.add(SignatureAlgorithm.RS256);
+					})
+					.build();
 			applyIssuer(decoder, properties);
 			return decoder;
 		}
