@@ -3,6 +3,10 @@ spring:
     url: ${DB_URL}
     username: ${DB_USER}
     password: ${DB_PASSWORD}
+  # Migrações (Flyway) podem usar conexão própria via DB_MIGRATION_URL /
+  # DB_MIGRATION_USER / DB_MIGRATION_PASSWORD (FlywayMigracaoCustomizer).
+  # Obrigatórias quando a API usar o papel territorio_api: sem elas o Flyway
+  # tentaria gravar em flyway_schema_history com o papel da aplicação.
 
 app:
   cors:

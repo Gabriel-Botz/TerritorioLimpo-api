@@ -24,6 +24,11 @@ spring:
   flyway:
     enabled: true
     locations: classpath:db/migration
+    # Conexão de migração separada (opcional): defina DB_MIGRATION_URL,
+    # DB_MIGRATION_USER e DB_MIGRATION_PASSWORD no ambiente/.env. Enquanto
+    # DB_MIGRATION_URL não existir, o Flyway usa o datasource da aplicação.
+    # Não usar spring.flyway.user/password aqui: um default vazio seria aplicado
+    # e quebraria a conexão local/Testcontainers (ver FlywayMigracaoCustomizer).
   servlet:
     multipart:
       max-file-size: 5MB
